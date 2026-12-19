@@ -9,6 +9,87 @@ mkdirSync(output, { recursive: true });
 for (const page of ["index.html", "privacy.html"]) {
   const source = new URL(page + ".gz", input);
   let html = gunzipSync(readFileSync(source)).toString("utf8");
+  if (page === "privacy.html") {
+    if (!html.includes("<main>") || !html.includes("</main>")) throw new Error("Privacy template missing main element");
+    const policy = `<main>
+<section class="doc">
+<div class="smal">
+<div class="doc-kop"><div class="eyebrow">Privacy</div><h1>Privacyverklaring Lead&nbsp;Winner</h1><p class="intro">In deze verklaring leest u hoe Lead Winner persoonsgegevens verwerkt bij het gebruik van onze website, zakelijke software en mobiele app.</p><p class="bijgewerkt">Laatst bijgewerkt: 19 december 2026</p></div>
+<nav class="toc" aria-label="Inhoud van deze pagina"><div class="toc-kop">Op deze pagina</div><ol><li><a href="#wie-zijn-wij">Wie zijn wij?</a></li>
+<li><a href="#voor-wie">Voor wie geldt deze verklaring?</a></li>
+<li><a href="#rollen">Wie is verantwoordelijk voor uw gegevens?</a></li>
+<li><a href="#gegevens">Welke gegevens verwerken wij?</a></li>
+<li><a href="#doeleinden">Waarom gebruiken wij deze gegevens?</a></li>
+<li><a href="#rechtsgronden">Op welke grondslag verwerken wij?</a></li>
+<li><a href="#whatsapp">WhatsApp en gemiste oproepen</a></li>
+<li><a href="#ai">AI en menselijke controle</a></li>
+<li><a href="#app">Mobiele app, pushmeldingen en toestemmingen</a></li>
+<li><a href="#delen">Met wie delen wij gegevens?</a></li>
+<li><a href="#doorgifte">Doorgifte buiten de EER</a></li>
+<li><a href="#bewaren">Bewaartermijnen en verwijdering</a></li>
+<li><a href="#beveiliging">Beveiliging</a></li>
+<li><a href="#rechten">Uw rechten</a></li>
+<li><a href="#verzoek">Privacyverzoek of accountverwijdering</a></li>
+<li><a href="#cookies">Website en lokale opslag</a></li>
+<li><a href="#wijzigingen">Wijzigingen</a></li>
+<li><a href="#contact-blok">Contact</a></li></ol></nav></div>
+<div class="smal doc-body">
+<h2 id="wie-zijn-wij">1. Wie zijn wij?</h2>
+<p><strong>Mawuli Business, handelend onder de naam Lead Winner</strong>, levert zakelijke AI-klantenservice, WhatsApp-automatisering en software voor klantcontact. Wij zijn gevestigd in Nederland. U kunt ons bereiken via <a href="mailto:info@leadwinner.nl">info@leadwinner.nl</a>.</p><p>Deze verklaring geldt voor leadwinner.nl, de Lead Winner-webapp en mobiele app (waaronder iOS), en de bijbehorende dienstverlening. Niet elk aangesloten bedrijf gebruikt alle hieronder beschreven functies.</p>
+
+<h2 id="voor-wie">2. Voor wie geldt deze verklaring?</h2>
+<ul class="lijst"><li>Websitebezoekers en personen die rechtstreeks contact met ons opnemen.</li><li>Zakelijke klanten, hun contactpersonen en bevoegde gebruikers van de app.</li><li>Eindklanten en aanvragers van aangesloten bedrijven, bijvoorbeeld bij WhatsApp-contact, een aanvraag, een gemiste oproep of een afspraak.</li></ul>
+
+<h2 id="rollen">3. Wie is verantwoordelijk voor uw gegevens?</h2>
+<p>Voor onze eigen website, zakelijke administratie, ondersteuning, accountbeheer voor zover wij de doelen daarvan bepalen en beveiliging van onze dienstverlening is Mawuli Business verwerkingsverantwoordelijke.</p><p>Voor klantgesprekken, aanvragen, afspraken en andere gegevens die wij in opdracht van een aangesloten bedrijf verwerken, is dat bedrijf in beginsel verwerkingsverantwoordelijke en Lead Winner verwerker. Wij verwerken die gegevens volgens de instructies en verwerkersafspraken met het bedrijf. Raadpleeg ook de eigen privacyverklaring van dat bedrijf.</p>
+
+<h2 id="gegevens">4. Welke gegevens verwerken wij?</h2>
+<ul class="lijst"><li><strong>Zakelijke accounts:</strong> naam indien opgegeven, e-mailadres, bedrijfsgegevens, rol, authenticatiegegevens, sessies en voorkeuren.</li><li><strong>Contact en administratie:</strong> contactgegevens, correspondentie, contract- en factuurgegevens voor zover van toepassing.</li><li><strong>Klantcontact:</strong> naam, telefoonnummer, WhatsApp-identificatie, eventueel e-mailadres, gespreksinhoud en bijlagen (zoals foto's, documenten, video of spraakberichten), berichtstatus, tijdstippen, gespreksstatus en verzend- en ontvangstgegevens.</li><li><strong>Aanvragen:</strong> contact- en adresgegevens, antwoorden op intakevragen, foto's, toestemmingsregistraties indien van toepassing, status, prioriteit en opvolghistorie.</li><li><strong>Gemiste oproepen:</strong> telefoonnummers, tijdstip, oproepstatus, technische oproep-ID en opvolgstatus, voor bedrijven die deze functie gebruiken.</li><li><strong>Afspraken en koppelingen:</strong> afhankelijk van de integratie, beschikbaarheid, afspraakgegevens, dienst, klantcontactgegevens, afspraakidentificatie en persoonlijke afspraaklinks.</li><li><strong>AI en statistieken:</strong> automatisch gegenereerde antwoorden, samenvattingen, voorgestelde vervolgstappen, overdrachtsstatussen en gebruiksstatistieken zoals aantallen gesprekken en geschatte tijdsbesparing.</li><li><strong>Technische gegevens:</strong> IP-adres, browser- of apparaatgegevens, appversie voor zover beschikbaar, technische fouten, toegangs- en beveiligingslogboeken en meldingsgegevens.</li></ul><p>Gegevens komen van uzelf, het aangesloten bedrijf, gekoppelde communicatie- en afsprakensystemen en uit de werking van de dienst. Verstrek alleen gegevens die nodig zijn. Lead Winner is niet bedoeld voor medische dossiers of medische advisering; deel geen gevoelige persoonsgegevens tenzij daarvoor een specifieke, rechtmatige en passende inrichting is afgesproken.</p>
+
+<h2 id="doeleinden">5. Waarom gebruiken wij deze gegevens?</h2>
+<ul class="lijst"><li>De dienst leveren: inloggen, klantvragen beantwoorden, aanvragen verwerken, afspraken ondersteunen en gemiste oproepen opvolgen.</li><li>Medewerkers informeren wanneer menselijke aandacht nodig is, gesprekken beheren en inzicht geven in de dienstverlening.</li><li>Zakelijke klanten ondersteunen, de dienstverlening administreren en factureren.</li><li>Systemen beveiligen, misbruik voorkomen, storingen oplossen en de werking controleren.</li><li>Wettelijke verplichtingen nakomen.</li></ul><p>Wij verkopen geen persoonsgegevens en gebruiken klantgesprekken niet voor eigen advertentiedoeleinden. Gegevens die wij namens bedrijven verwerken worden niet voor eigen onverenigbare doeleinden gebruikt.</p>
+
+<h2 id="rechtsgronden">6. Op welke grondslag verwerken wij?</h2>
+<p>Voor onze eigen verwerking baseren wij ons, afhankelijk van het doel, op uitvoering van een overeenkomst of aangevraagde precontractuele stappen (dienstverlening), gerechtvaardigd belang (zakelijk contact, beveiliging, ondersteuning en fraudepreventie, na afweging van belangen), wettelijke verplichtingen (zoals administratie) of toestemming wanneer vereist. U kunt toestemming op ieder moment intrekken; eerdere rechtmatige verwerking blijft geldig.</p><p>Voor gegevens die wij namens een bedrijf verwerken bepaalt dat bedrijf de grondslag. Accountgegevens zijn nodig om beveiligde toegang te geven; zonder deze gegevens kan een gebruiker niet inloggen. Optionele toestemmingen zoals pushmeldingen en cameratoegang zijn niet vereist voor de overige functies.</p>
+
+<h2 id="whatsapp">7. WhatsApp en gemiste oproepen</h2>
+<p>Als een bedrijf WhatsApp koppelt, ontvangt en verzendt Lead Winner berichten via het WhatsApp Business Platform van Meta. Bevoegde medewerkers kunnen hun gesprekken bekijken, overnemen en beantwoorden, ook via WhatsApp Business. Voor bedrijven met gemiste-oproepopvolging kan Lead Winner na een gemiste oproep een WhatsApp-bericht sturen, binnen de toepasselijke regels en toestemmingen.</p><p>Meta/WhatsApp en telefonieproviders verwerken gegevens voor de levering van hun diensten. Voor hun eigen verwerkingen gelden hun eigen privacyvoorwaarden. Bij een WhatsApp-link op onze website opent WhatsApp; u bepaalt zelf of u het bericht verzendt.</p>
+
+<h2 id="ai">8. AI en menselijke controle</h2>
+<p>Lead Winner gebruikt AI om klantvragen te begrijpen, antwoorden op te stellen, relevante gesprekscontext te verwerken, aanvragen samen te vatten en een medewerker in te schakelen wanneer dat nodig is. Voor deze functies kunnen relevante berichtinhoud, bedrijfsinformatie, instructies en afspraak- of aanvraagcontext worden doorgegeven aan externe AI-dienstverleners. Dit gebeurt voor de dienstverlening en conform de toepasselijke afspraken en vereiste toestemmingen. Een actueel overzicht van AI-dienstverleners en toepasselijke waarborgen is beschikbaar via ons privacycontact.</p><p>AI kan fouten maken. Medewerkers kunnen antwoorden beoordelen, gesprekken overnemen en de AI pauzeren of hervatten. Prioriteitslabels kunnen de volgorde van opvolging beïnvloeden. De dienst is niet bedoeld om zonder menselijke tussenkomst besluiten met rechtsgevolgen of vergelijkbare aanmerkelijke gevolgen te nemen. Wilt u menselijke beoordeling, neem dan contact op met het betrokken bedrijf.</p>
+
+<h2 id="app">9. Mobiele app, pushmeldingen en toestemmingen</h2>
+<ul class="lijst"><li><strong>Pushmeldingen:</strong> wanneer u deze inschakelt, verwerkt Lead Winner een push-token, de koppeling met uw account en bedrijf, meldingsvoorkeuren en verzendgegevens om meldingen via Apple Push Notification service (APNs) te bezorgen. Een melding kan een korte samenvatting van een klantvraag bevatten en zichtbaar zijn op het toegangsscherm. U kunt meldingen in de app of de instellingen van uw toestel uitschakelen; stel daar ook de voorvertoning in.</li><li><strong>Badges:</strong> het app-icoon kan het aantal openstaande acties tonen.</li><li><strong>Face ID of toestelcode:</strong> indien u lokale appbeveiliging gebruikt, controleert iOS uw identiteit. Lead Winner ontvangt het resultaat van de controle, niet uw gezichtsscan of biometrisch sjabloon. U beheert de toegang in de app en de toestelinstellingen.</li><li><strong>Camera en foto's:</strong> wanneer de betreffende functie beschikbaar is, vraagt de app toegang om door u gekozen foto's aan een aanvraag toe te voegen. U kunt de toestemming via de toestelinstellingen wijzigen.</li><li><strong>Lokale opslag:</strong> de app bewaart sessie- en instellingsgegevens om u ingelogd te houden en uw voorkeuren te onthouden.</li></ul>
+
+<h2 id="delen">10. Met wie delen wij gegevens?</h2>
+<p>Wij delen gegevens voor zover nodig voor de hierboven beschreven doelen met bevoegde gebruikers van het betrokken bedrijf, en met technische dienstverleners. Afhankelijk van de gebruikte functies gaat het om:</p><ul class="lijst"><li><strong>Vercel:</strong> hosting van websites en applicaties.</li><li><strong>Supabase:</strong> database, authenticatie, opslag en backendfuncties.</li><li><strong>n8n:</strong> geautomatiseerde verwerking en koppelingen.</li><li><strong>Meta/WhatsApp:</strong> zakelijke berichten; <strong>Telnyx</strong> of andere betrokken telefonieproviders: oproepgebeurtenissen.</li><li><strong>Externe AI-dienstverleners:</strong> verwerking van relevante context voor AI-antwoorden en samenvattingen.</li><li><strong>Apple:</strong> bezorging van pushmeldingen aan iOS-apparaten.</li><li><strong>Afspraken- en agenda-aanbieders:</strong> bijvoorbeeld Google Calendar, SumUp of Fresha, indien het bedrijf deze koppelingen gebruikt.</li><li><strong>Google Fonts:</strong> levering van lettertypen op deze website.</li><li>Bevoegde instanties wanneer wij wettelijk verplicht zijn gegevens te verstrekken.</li></ul><p>Wij verlangen van verwerkers een passend en gelijkwaardig beschermingsniveau, beperking tot de afgesproken doeleinden en passende beveiliging. Waar leveranciers als zelfstandig verantwoordelijke optreden, gelden daarnaast hun eigen privacyverklaringen. U kunt de actuele leverancierslijst bij ons opvragen.</p>
+
+<h2 id="doorgifte">11. Doorgifte buiten de EER</h2>
+<p>Leveranciers kunnen gegevens buiten de Europese Economische Ruimte verwerken, ook wanneer opslag in de EU plaatsvindt. Waar van toepassing gebruiken wij de door de AVG toegestane doorgiftemechanismen, zoals een adequaatheidsbesluit of standaardcontractbepalingen, met aanvullende waarborgen indien nodig. U kunt informatie over de betrokken landen en waarborgen of een kopie daarvan opvragen via ons privacycontact.</p>
+
+<h2 id="bewaren">12. Bewaartermijnen en verwijdering</h2>
+<p>Wij bewaren gegevens niet langer dan noodzakelijk voor de dienstverlening, beveiliging en wettelijke verplichtingen. De duur hangt af van het type gegevens, het doel en de afspraken met het aangesloten bedrijf.</p><ul class="lijst"><li><strong>Gesprekken, aanvragen, afspraken en bijlagen:</strong> zolang nodig voor afhandeling en opvolging en binnen de met de verantwoordelijke afgesproken termijnen.</li><li><strong>Accounts en meldingsregistraties:</strong> zolang nodig voor de actieve dienstverlening, toegangsbeheer en afhandeling van beëindiging; meldingsregistraties worden niet langer bewaard dan nodig voor bezorging en beheer.</li><li><strong>Technische logs:</strong> beperkt tot de periode nodig voor foutanalyse, veiligheid, controle en eventuele incidentafhandeling.</li><li><strong>Zakelijke administratie:</strong> gedurende de toepasselijke wettelijke bewaartermijn.</li></ul><p>Na beëindiging van een klantrelatie verwijderen of retourneren wij gegevens volgens de verwerkersafspraken en wettelijke verplichtingen. Reservekopieën kunnen nog tijdelijk gegevens bevatten totdat de toepasselijke back-upcyclus is verstreken. Vraag de concrete bewaartermijn voor uw situatie bij ons of het betrokken bedrijf op.</p>
+
+<h2 id="beveiliging">13. Beveiliging</h2>
+<p>Wij nemen technische en organisatorische maatregelen om gegevens te beschermen, waaronder versleutelde verbindingen, persoonlijke accounts, rolgebonden toegangsrechten, mogelijkheden voor multifactorauthenticatie, scheiding van bedrijfsgegevens, afgeschermde klantbestanden en beveiligingscontroles. Geen enkel systeem is volledig risicovrij. Meld een vermoeden van een datalek via <a href="mailto:info@leadwinner.nl">info@leadwinner.nl</a>.</p>
+
+<h2 id="rechten">14. Uw rechten</h2>
+<p>Onder de AVG kunt u, afhankelijk van de situatie, inzage, correctie, verwijdering, beperking, gegevensoverdraagbaarheid en bezwaar tegen verwerking vragen. U kunt toestemming intrekken en een klacht indienen bij de <a href="https://autoriteitpersoonsgegevens.nl/">Autoriteit Persoonsgegevens</a> of een andere bevoegde toezichthouder.</p>
+
+<h2 id="verzoek">15. Privacyverzoek of accountverwijdering</h2>
+<p>Mail <a href="mailto:info@leadwinner.nl">info@leadwinner.nl</a> voor een privacyverzoek, het intrekken van toestemming of het verzoek uw Lead Winner-account en bijbehorende persoonsgegevens te verwijderen. Vermeld om welk account of bedrijf het gaat. Wij kunnen uw identiteit verifiëren en reageren in beginsel binnen één maand. Bij een wettelijk toegestane verlenging informeren wij u daarover.</p><p>Wanneer uw verzoek klantgegevens betreft die wij namens een aangesloten bedrijf verwerken, ondersteunen wij dat bedrijf bij de afhandeling. Verwijdering van de app zelf verwijdert niet automatisch uw account, bedrijfsgegevens of gesprekken. Wettelijk verplichte gegevens kunnen na een verwijderingsverzoek bewaard blijven.</p>
+
+<h2 id="cookies">16. Website en lokale opslag</h2>
+<p>Leadwinner.nl gebruikt geen eigen advertentiecookies of trackingpixels. De website wordt gehost bij Vercel en laadt lettertypen via Google Fonts; daarbij kunnen IP-adres en technische browsergegevens worden verwerkt. Voor de zakelijke webapp en mobiele app is lokale opslag van sessies en voorkeuren nodig voor het functioneren van de dienst.</p>
+
+<h2 id="wijzigingen">17. Wijzigingen</h2>
+<p>Deze verklaring wordt bijgewerkt wanneer de dienstverlening of gegevensverwerking wijzigt. De actuele versie staat op <a href="https://leadwinner.nl/privacy">leadwinner.nl/privacy</a>. Bij belangrijke wijzigingen informeren wij betrokkenen waar nodig.</p>
+
+<h2 id="contact-blok">18. Contact</h2>
+<div class="contactblok"><span class="naam">Mawuli Business · Lead Winner</span><p>E-mail: <a href="mailto:info@leadwinner.nl">info@leadwinner.nl</a><br>Telefoon: <a href="tel:+31613320233">+31 6 13 32 02 33</a></p></div>
+</div></section></main>`;
+    html = html.replace(/<main>[\s\S]*?<\/main>/, () => policy).replace("Slimme websites en systemen voor installatiebedrijven", "AI-klantenservice voor bedrijven op WhatsApp");
+  }
   if (page === "index.html") {
     // De goede Lead Winner-productiesite blijft de bron. Alleen de CTA en
     // de bijbehorende proefperiode-teksten worden bij de build aangepast.
