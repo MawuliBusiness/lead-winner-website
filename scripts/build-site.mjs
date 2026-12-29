@@ -229,7 +229,78 @@ if (!page.includes('property="og:image"') || !page.includes("Lead Winner") ||
   throw new Error("Lead Winner website validation failed");
 }
 // Retain the interactive WhatsApp demo and its existing illustrative content.
+const callStyles = `<style>
+#callScreen[hidden],.conversation[hidden]{display:none!important}
+#callScreen{background:radial-gradient(ellipse at 50% 24%,#154e59,transparent 58%),linear-gradient(155deg,#102a42,#080f22);color:white;display:flex;flex-direction:column;justify-content:center;text-align:center;align-items:center;padding:25px 14px;min-width:0;--accent:#70f5c5}
+#callScreen[data-who="customer"]{--accent:#abbeff}
+#callState{font-size:12px;color:#cfebef;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.receiver{display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:var(--accent);color:#082137;margin:23px 0 19px;position:relative;transition:background .3s}
+.receiver:before,.receiver:after{content:'';position:absolute;inset:0;border:1px solid var(--accent);border-radius:50%;animation:ringOut 2s infinite}
+.receiver:after{animation-delay:1s}
+@keyframes ringOut{from{opacity:.65}to{transform:scale(1.65);opacity:0}}
+#speaker{font-size:21px;letter-spacing:-.04em}
+.soundBars{display:flex;align-items:center;justify-content:center;gap:3px;height:58px;width:100%;overflow:hidden}
+.soundBars i{width:3px;max-width:1%;border-radius:4px;background:var(--accent);height:var(--bar);animation:speak .65s ease-in-out infinite alternate;animation-delay:var(--delay)}
+@keyframes speak{0%,55%{transform:scaleY(.16)}30%{transform:scaleY(.65)}100%{transform:scaleY(1)}}
+#callScreen.still * ,#callScreen.still .receiver:before,#callScreen.still .receiver:after{animation-play-state:paused}
+#callScreen.idle .soundBars i{height:3px}#callScreen.finished .receiver{background:#ff8989;transform:rotate(135deg)}#callScreen.finished .receiver:before,#callScreen.finished .receiver:after{display:none}
+#spoken{font-size:16px;line-height:1.45;max-width:345px;min-height:5.8em;text-wrap:balance;margin:0 auto}
+#toggleCall{background:#ffffff12;border:1px solid #ffffff50;color:white;font-size:13px;border-radius:30px;padding:12px 20px}
+@media(prefers-reduced-motion:reduce){.soundBars i,.receiver:before,.receiver:after{animation:none}}
+</style>`;
+const callMarkup = `<div id="callScreen" hidden aria-label="Animatie van een telefoongesprek">
+<div id="callState"></div>
+<div class="receiver" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2H4C2.8 2 2 3 2 4.2A20 20 0 0 0 19.8 22c1.2 0 2.2-.8 2.2-2v-3a2 2 0 0 0-1.6-2l-3.6-.8a2 2 0 0 0-1.8.5l-1.6 1.6a16 16 0 0 1-5.7-5.7L9.3 9a2 2 0 0 0 .5-1.8L9 3.6A2 2 0 0 0 7 2Z"/></svg></div>
+<strong id="speaker"></strong><div class="soundBars" aria-hidden="true">${Array.from({length:37},(_,i)=>'<i style="--bar:'+Math.round(6+36*Math.sin(i*Math.PI/36)**2)+'px;--delay:-'+(i*137%1111)+'ms"></i>').join('')}</div>
+<p id="spoken" aria-live="polite"></p><button type="button" id="toggleCall">Pauzeren</button></div>`;
+const callJS = `
+const el=id=>document.getElementById(id),screenCall=el('callScreen'),toggle=el('toggleCall');
+let loop,elapsed=0,started=0,playing=false,last=-1;
+function selectCall(on){
+ clearInterval(loop);playing=false;
+ document.querySelector('.conversation').hidden=on;screenCall.hidden=!on;
+ el('medium').textContent=on?'Telefoon':'WhatsApp';
+}
+function runCall(lines){
+ const times=[0,1600,6900,10100,14300,17000,21000,23000,27600];
+ const end=times[times.length-1];
+ function paint(){
+ const ms=Math.min(end,elapsed+(playing?performance.now()-started:0));
+ const step=times.filter(t=>ms>=t).length-1,done=ms>=end;
+ if(done){clearInterval(loop);playing=false;elapsed=end}
+ const seconds=Math.max(0,Math.floor((ms-1600)/1000));
+ el('callState').textContent=step===0?'Inkomende oproep':(done?'Gesprek beëindigd':playing?'Verbonden':'Gepauzeerd')+' · 00:'+String(seconds).padStart(2,'0');
+ toggle.textContent=done?'Opnieuw afspelen':playing?'Pauzeren':'Afspelen';
+ screenCall.classList.toggle('still',!playing);
+ if(last===step)return;
+ last=step;
+ const [role,line]=lines[step-1]||['ai',done?'De aanvraag staat klaar voor je team.':'De AI-telefoniste neemt op.'];
+ screenCall.dataset.who=role;
+ screenCall.classList.toggle('idle',!step||done);
+ screenCall.classList.toggle('finished',done);
+ el('speaker').textContent=done?'Gesprek afgerond':!step?'Jouw bedrijf':role==='customer'?'Beller':'AI-telefoniste';
+ el('spoken').textContent=line;
+ el('status').textContent=done?'Gesprek afgerond':!step?'Inkomende oproep':'In gesprek';
+ el('summary-title').textContent=step<2?'Inkomend gesprek':'Airco voor een slaapkamer';
+ el('summary-text').textContent=step<2?'De AI-telefoniste neemt de telefoon aan.':step<4?'De beller wil een airco laten plaatsen.':'Slaapkamer van ongeveer 20 m²'+(step>=6?' in Arnhem.':'.');
+ el('next').textContent=step<4?'De telefoniste vraagt naar de grootte van de kamer.':step<6?'De telefoniste vraagt naar de plaats van installatie.':'Het team kan de aanvraag beoordelen.';
+ }
+ function start(){
+ if(elapsed>=end)elapsed=0;
+ started=performance.now();playing=true;paint();loop=setInterval(paint,120)
+ }
+ elapsed=0;last=-1;
+ toggle.onclick=()=>{if(playing){elapsed+=performance.now()-started;playing=false;clearInterval(loop);paint()}else start()};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)paint();else start();
+}
+`;
+
 const demo = page
+.replace('</head>',callStyles+'</head>')
+.replace('<div class="conversation">',callMarkup+'<div class="conversation">')
+.replace('const scenarios=',callJS+'const scenarios=')
+.replace('const reduced=matchMedia', "if(voice){runCall(s.messages);return}const reduced=matchMedia")
+
 .replaceAll("Jouw AI-klantenservice op WhatsApp","AI-telefoniste en WhatsApp-klantenservice")
 .replace("Is jouw bedrijf bereikbaar via WhatsApp?", "Je klant belt of stuurt een bericht.")
 .replace("Eén gesprek. Alles bij de hand.", "Kies een voorbeeldgesprek.")
@@ -237,16 +308,15 @@ const demo = page
 .replace(/<details><summary>Zit opvolging van gemiste oproepen[\s\S]*?<\/details>/,'<details><summary>Hoe werkt de AI-telefoniste?</summary><p>Ze neemt de telefoon op en praat met je klanten. Samen bepalen we wanneer ze opneemt en welke vragen jij zelf wilt behandelen.</p></details>')
 .replace('een gemiste oproep','een telefoongesprek')
 .replace('Gemiste oproep</button>', 'AI-telefoniste</button>')
-.replace(/oproep:\{messages:.*?\},hulp:/, "oproep:{messages:[['ai','Goedemiddag, je spreekt met de AI-telefoniste. Waarmee kan ik je helpen?'],['customer','Plaatsen jullie ook airco’s in slaapkamers?'],['ai','Ja, dat doen we. Hoe groot is de slaapkamer ongeveer?'],['customer','Ongeveer twintig vierkante meter.'],['ai','Dank je. In welke plaats wil je de airco laten installeren?']],title:'Airco voor een slaapkamer',text:'De beller zoekt een airco voor een slaapkamer van ongeveer 20 m².',owner:'AI-telefoniste',next:'De telefoniste vraagt naar de plaats van installatie.'},hulp:")
+.replace(/oproep:\{messages:.*?\},hulp:/, "oproep:{messages:[['ai','Goedemiddag, je spreekt met de AI-telefoniste. Waarmee kan ik je helpen?'],['customer','Plaatsen jullie ook airco’s in slaapkamers?'],['ai','Ja, dat doen we. Hoe groot is de slaapkamer ongeveer?'],['customer','Ongeveer twintig vierkante meter.'],['ai','Dank je. In welke plaats wil je de airco laten installeren?'],['customer','In Arnhem.'],['ai','Dank je. Ik geef je aanvraag door aan mijn collega.']],title:'Airco voor een slaapkamer',text:'De beller zoekt een airco voor een slaapkamer van ongeveer 20 m².',owner:'AI-telefoniste',next:'De telefoniste vraagt naar de plaats van installatie.'},hulp:")
 .replace('<small>KANAAL</small>WhatsApp','<small>KANAAL</small><span id="medium">WhatsApp</span>')
-.replace('box.replaceChildren();', "box.replaceChildren();const voice=key==='oproep';document.querySelector('.panel-head small').textContent=voice?'Voorbeeld van een telefoongesprek':'De klant praat via WhatsApp';document.querySelector('.channel').textContent=document.getElementById('medium').textContent=voice?'Telefoon':'WhatsApp';box.setAttribute('aria-label',voice?'Voorbeeldgesprek per telefoon':'WhatsApp-gesprek');")
-.replace("label.textContent=role==='customer'?", "label.textContent=voice?(role==='customer'?'BELLER':'AI-TELEFONISTE'):role==='customer'?")
+.replace('box.replaceChildren();', "box.replaceChildren();const voice=key==='oproep';selectCall(voice);")
 .replace("show('vraag');", "show(new URLSearchParams(location.search).get('kanaal')==='telefoon'?'oproep':'vraag');")
-.replace('Illustratieve productdemo, geen live chat.', 'Fictieve gesprekken in tekstvorm.')
+.replace('Illustratieve productdemo, geen live chat.', 'Voorbeeldgesprekken zonder geluid.')
 .replace('Jouw AI-klantenservice op WhatsApp','AI-telefoniste en WhatsApp-klantenservice')
 .replace('Gespreksdemo | Lead Winner','Gespreksdemo | Lead Winner');
 if (/gemiste oproep|niet opgenomen|oproep net niet/i.test(demo)) throw Error('Legacy call example remains');
 writeFileSync(new URL("demo.html", output), demo.replace('<title>Lead Winner — AI-telefoniste en WhatsApp-klantenservice</title>', '<title>Gespreksdemo | Lead Winner</title>').replaceAll('href="#"', 'href="/"').replace('property="og:url" content="https://leadwinner.nl/"', 'property="og:url" content="https://leadwinner.nl/demo.html"').replace('<head>', '<head><meta name="robots" content="noindex">'));
-for (const [file, contents] of Object.entries(agencyPages())) writeFileSync(new URL(file, output), contents);
+for (const [file, contents] of Object.entries(agencyPages())) writeFileSync(new URL(file, output), contents.replace("Lees een voorbeeldgesprek","Bekijk de belanimatie"));
 console.log("Lead Winner agency website and original privacy notice built");
 
