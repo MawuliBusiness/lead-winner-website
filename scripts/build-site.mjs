@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { join } from "node:path";
+import { agencyPages } from "./agency-site.mjs";
 
 const root = new URL("../", import.meta.url);
 const input = new URL("../site/", import.meta.url);
@@ -228,4 +228,8 @@ if (!page.includes('property="og:image"') || !page.includes("Lead Winner") ||
     page.includes("VAN DE") || page.includes("KLIMAATTECH")) {
   throw new Error("Lead Winner website validation failed");
 }
-console.log("Lead Winner static website built from production backup");
+// Retain the interactive WhatsApp demo and its existing illustrative content.
+writeFileSync(new URL("demo.html", output), page.replace('<title>Lead Winner — Jouw AI-klantenservice op WhatsApp</title>', '<title>WhatsApp-demo | Lead Winner</title>').replaceAll('href="#"', 'href="/"').replace('property="og:url" content="https://leadwinner.nl/"', 'property="og:url" content="https://leadwinner.nl/demo.html"').replace('<head>', '<head><meta name="robots" content="noindex">'));
+for (const [file, contents] of Object.entries(agencyPages())) writeFileSync(new URL(file, output), contents);
+console.log("Lead Winner agency website and original privacy notice built");
+
