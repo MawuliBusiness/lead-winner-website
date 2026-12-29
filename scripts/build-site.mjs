@@ -229,7 +229,24 @@ if (!page.includes('property="og:image"') || !page.includes("Lead Winner") ||
   throw new Error("Lead Winner website validation failed");
 }
 // Retain the interactive WhatsApp demo and its existing illustrative content.
-writeFileSync(new URL("demo.html", output), page.replace('<title>Lead Winner — Jouw AI-klantenservice op WhatsApp</title>', '<title>WhatsApp-demo | Lead Winner</title>').replaceAll('href="#"', 'href="/"').replace('property="og:url" content="https://leadwinner.nl/"', 'property="og:url" content="https://leadwinner.nl/demo.html"').replace('<head>', '<head><meta name="robots" content="noindex">'));
+const demo = page
+.replaceAll("Jouw AI-klantenservice op WhatsApp","AI-telefoniste en WhatsApp-klantenservice")
+.replace("Is jouw bedrijf bereikbaar via WhatsApp?", "Je klant belt of stuurt een bericht.")
+.replace("Eén gesprek. Alles bij de hand.", "Kies een voorbeeldgesprek.")
+.replace(/<article class="feature"><span class="icon" aria-hidden="true">↙[\s\S]*?<\/article>/,'<article class="feature"><h3>De AI-telefoniste neemt op.</h3><p>Ze praat met de beller, beantwoordt vragen en verzamelt de informatie die je nodig hebt.</p><a href="/ai-receptionist.html">Meer over de AI-telefoniste →</a></article>')
+.replace(/<details><summary>Zit opvolging van gemiste oproepen[\s\S]*?<\/details>/,'<details><summary>Hoe werkt de AI-telefoniste?</summary><p>Ze neemt de telefoon op en praat met je klanten. Samen bepalen we wanneer ze opneemt en welke vragen jij zelf wilt behandelen.</p></details>')
+.replace('een gemiste oproep','een telefoongesprek')
+.replace('Gemiste oproep</button>', 'AI-telefoniste</button>')
+.replace(/oproep:\{messages:.*?\},hulp:/, "oproep:{messages:[['ai','Goedemiddag, je spreekt met de AI-telefoniste. Waarmee kan ik je helpen?'],['customer','Plaatsen jullie ook airco’s in slaapkamers?'],['ai','Ja, dat doen we. Hoe groot is de slaapkamer ongeveer?'],['customer','Ongeveer twintig vierkante meter.'],['ai','Dank je. In welke plaats wil je de airco laten installeren?']],title:'Airco voor een slaapkamer',text:'De beller zoekt een airco voor een slaapkamer van ongeveer 20 m².',owner:'AI-telefoniste',next:'De telefoniste vraagt naar de plaats van installatie.'},hulp:")
+.replace('<small>KANAAL</small>WhatsApp','<small>KANAAL</small><span id="medium">WhatsApp</span>')
+.replace('box.replaceChildren();', "box.replaceChildren();const voice=key==='oproep';document.querySelector('.panel-head small').textContent=voice?'Voorbeeld van een telefoongesprek':'De klant praat via WhatsApp';document.querySelector('.channel').textContent=document.getElementById('medium').textContent=voice?'Telefoon':'WhatsApp';box.setAttribute('aria-label',voice?'Voorbeeldgesprek per telefoon':'WhatsApp-gesprek');")
+.replace("label.textContent=role==='customer'?", "label.textContent=voice?(role==='customer'?'BELLER':'AI-TELEFONISTE'):role==='customer'?")
+.replace("show('vraag');", "show(new URLSearchParams(location.search).get('kanaal')==='telefoon'?'oproep':'vraag');")
+.replace('Illustratieve productdemo, geen live chat.', 'Fictieve gesprekken in tekstvorm.')
+.replace('Jouw AI-klantenservice op WhatsApp','AI-telefoniste en WhatsApp-klantenservice')
+.replace('Gespreksdemo | Lead Winner','Gespreksdemo | Lead Winner');
+if (/gemiste oproep|niet opgenomen|oproep net niet/i.test(demo)) throw Error('Legacy call example remains');
+writeFileSync(new URL("demo.html", output), demo.replace('<title>Lead Winner — AI-telefoniste en WhatsApp-klantenservice</title>', '<title>Gespreksdemo | Lead Winner</title>').replaceAll('href="#"', 'href="/"').replace('property="og:url" content="https://leadwinner.nl/"', 'property="og:url" content="https://leadwinner.nl/demo.html"').replace('<head>', '<head><meta name="robots" content="noindex">'));
 for (const [file, contents] of Object.entries(agencyPages())) writeFileSync(new URL(file, output), contents);
 console.log("Lead Winner agency website and original privacy notice built");
 
