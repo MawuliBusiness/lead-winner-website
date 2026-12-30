@@ -242,6 +242,7 @@ const callStyles = `<style>
 #callScreen.idle .soundBars i{height:3px}#callScreen.finished .receiver{background:#ff8989;transform:rotate(135deg)}#callScreen.finished .receiver:before,#callScreen.finished .receiver:after{display:none}
 #spoken{font-size:16px;line-height:1.45;max-width:345px;min-height:5.8em;text-wrap:balance;margin:0 auto}
 #toggleCall{background:#ffffff12;border:1px solid #ffffff50;color:white;font-size:13px;border-radius:30px;padding:12px 20px}
+@media(max-width:700px){.scenarios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}}
 @media(prefers-reduced-motion:reduce){.soundBars i,.receiver:before,.receiver:after{animation:none}}
 </style>`;
 const callMarkup = `<div id="callScreen" hidden aria-label="Animatie van een telefoongesprek">
@@ -257,26 +258,33 @@ function selectCall(on){
  document.querySelector('.conversation').hidden=on;screenCall.hidden=!on;
  el('medium').textContent=on?'Telefoon':'WhatsApp';
 }
-function runCall(lines){
- const times=[0,1600,6900,10100,14300,17000,21000,23000,27600];
+function runCall(lines,outbound){
+ const ringing=outbound?'Uitgaande oproep':'Inkomende oproep';
+ const times=outbound?[0,1600,8300,10500,15100,18000,21400,24600,29600]:[0,1600,6900,10100,14300,17000,21000,23000,27600];
  const end=times[times.length-1];
  function paint(){
  const ms=Math.min(end,elapsed+(playing?performance.now()-started:0));
  const step=times.filter(t=>ms>=t).length-1,done=ms>=end;
  if(done){clearInterval(loop);playing=false;elapsed=end}
  const seconds=Math.max(0,Math.floor((ms-1600)/1000));
- el('callState').textContent=step===0?'Inkomende oproep':(done?'Gesprek beëindigd':playing?'Verbonden':'Gepauzeerd')+' · 00:'+String(seconds).padStart(2,'0');
+ el('callState').textContent=step===0?ringing:(done?'Gesprek beëindigd':playing?'Verbonden':'Gepauzeerd')+' · 00:'+String(seconds).padStart(2,'0');
  toggle.textContent=done?'Opnieuw afspelen':playing?'Pauzeren':'Afspelen';
  screenCall.classList.toggle('still',!playing);
  if(last===step)return;
  last=step;
- const [role,line]=lines[step-1]||['ai',done?'De aanvraag staat klaar voor je team.':'De AI-telefoniste neemt op.'];
+ const [role,line]=lines[step-1]||['ai',done?'De aanvraag staat klaar voor je team.':outbound?'Nieuwe offerteaanvraag. De AI belt de aanvrager.':'De AI-telefoniste neemt op.'];
  screenCall.dataset.who=role;
  screenCall.classList.toggle('idle',!step||done);
  screenCall.classList.toggle('finished',done);
- el('speaker').textContent=done?'Gesprek afgerond':!step?'Jouw bedrijf':role==='customer'?'Beller':'AI-telefoniste';
+ el('speaker').textContent=done?'Gesprek afgerond':!step?'Jouw bedrijf':role==='customer'?(outbound?'Aanvrager':'Beller'):'AI-telefoniste';
  el('spoken').textContent=line;
- el('status').textContent=done?'Gesprek afgerond':!step?'Inkomende oproep':'In gesprek';
+ el('status').textContent=done?'Gesprek afgerond':!step?ringing:'In gesprek';
+ if(outbound){
+  el('summary-title').textContent=done?'Aanvraag gekwalificeerd':'Offerte voor een airco';
+  el('summary-text').textContent=step<4?'De aanvrager wil direct gebeld worden.':'Slaapkamer van 20 m² in Arnhem.'+(step>=6?' Gewenste plaatsing binnen een maand.':'');
+  el('next').textContent=done?'Je team kan een offerte voorbereiden.':'De AI vraagt naar de ruimte, locatie en planning.';
+  return;
+ }
  el('summary-title').textContent=step<2?'Inkomend gesprek':'Airco voor een slaapkamer';
  el('summary-text').textContent=step<2?'De AI-telefoniste neemt de telefoon aan.':step<4?'De beller wil een airco laten plaatsen.':'Slaapkamer van ongeveer 20 m²'+(step>=6?' in Arnhem.':'.');
  el('next').textContent=step<4?'De telefoniste vraagt naar de grootte van de kamer.':step<6?'De telefoniste vraagt naar de plaats van installatie.':'Het team kan de aanvraag beoordelen.';
@@ -292,6 +300,8 @@ function runCall(lines){
 `;
 
 const demo = page
+.replace('<button data-scenario="hulp"', '<button data-scenario="lead" aria-pressed="false">Lead bellen</button><button data-scenario="hulp"')
+.replace('const scenarios={', "const scenarios={lead:{owner:'AI-telefoniste',messages:[['ai','Goedemiddag, ik ben de AI-assistent van de installateur. Je vroeg een offerte aan voor een airco. Komt het uit?'],['customer','Ja hoor, prima.'],['ai','Hoe groot is de ruimte en waar wil je de airco laten plaatsen?'],['customer','In mijn slaapkamer in Arnhem, zo’n twintig vierkante meter.'],['ai','Wanneer wil je de airco laten installeren?'],['customer','Het liefst binnen een maand.'],['ai','Dank je! Ik geef je wensen door aan het team voor de offerte.']]},")
 .replace('box.append(e)', `box.append(e);
 if(key==='vraag'){
  if(i===1){
@@ -310,7 +320,7 @@ if(key==='vraag'){
 .replace('</head>',callStyles+'</head>')
 .replace('<div class="conversation">',callMarkup+'<div class="conversation">')
 .replace('const scenarios=',callJS+'const scenarios=')
-.replace('const reduced=matchMedia', "if(voice){runCall(s.messages);return}const reduced=matchMedia")
+.replace('const reduced=matchMedia', "if(voice){runCall(s.messages,key==='lead');return}const reduced=matchMedia")
 
 .replaceAll("Jouw AI-klantenservice op WhatsApp","AI-telefoniste en WhatsApp-klantenservice")
 .replace("Is jouw bedrijf bereikbaar via WhatsApp?", "Je klant belt of stuurt een bericht.")
@@ -321,8 +331,8 @@ if(key==='vraag'){
 .replace('Gemiste oproep</button>', 'AI-telefoniste</button>')
 .replace(/oproep:\{messages:.*?\},hulp:/, "oproep:{messages:[['ai','Goedemiddag, je spreekt met de AI-telefoniste. Waarmee kan ik je helpen?'],['customer','Plaatsen jullie ook airco’s in slaapkamers?'],['ai','Ja, dat doen we. Hoe groot is de slaapkamer ongeveer?'],['customer','Ongeveer twintig vierkante meter.'],['ai','Dank je. In welke plaats wil je de airco laten installeren?'],['customer','In Arnhem.'],['ai','Dank je. Ik geef je aanvraag door aan mijn collega.']],title:'Airco voor een slaapkamer',text:'De beller zoekt een airco voor een slaapkamer van ongeveer 20 m².',owner:'AI-telefoniste',next:'De telefoniste vraagt naar de plaats van installatie.'},hulp:")
 .replace('<small>KANAAL</small>WhatsApp','<small>KANAAL</small><span id="medium">WhatsApp</span>')
-.replace('box.replaceChildren();', "box.replaceChildren();const voice=key==='oproep';selectCall(voice);")
-.replace("show('vraag');", "show(new URLSearchParams(location.search).get('kanaal')==='telefoon'?'oproep':'vraag');")
+.replace('box.replaceChildren();', "box.replaceChildren();const voice=key==='oproep'||key==='lead';selectCall(voice);")
+.replace("show('vraag');", "const kanaal=new URLSearchParams(location.search).get('kanaal');show(kanaal==='lead'?'lead':kanaal==='telefoon'?'oproep':'vraag');")
 .replace('Illustratieve productdemo, geen live chat.', 'Voorbeeldgesprekken zonder geluid.')
 .replace('Jouw AI-klantenservice op WhatsApp','AI-telefoniste en WhatsApp-klantenservice')
 .replace('Gespreksdemo | Lead Winner','Gespreksdemo | Lead Winner');
