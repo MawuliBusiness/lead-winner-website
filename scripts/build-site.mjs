@@ -159,19 +159,19 @@ for (const page of ["index.html", "privacy.html"]) {
   ],
   [
     "['customer','Hoi! Werken jullie ook in Arnhem?'],['ai','Hoi! Ja, Arnhem valt binnen ons werkgebied. Waar kan ik je mee helpen?'],['customer','Ik wil graag een offerte voor een airco.'],['ai','Natuurlijk. Voor hoeveel ruimtes wil je een airco laten plaatsen?']",
-    "['customer','Kan mijn afspraak verplaatst worden?'],['ai','Natuurlijk, ik help je graag. Wanneer staat je huidige afspraak gepland en naar welke dag wil je deze verplaatsen?'],['customer','Mijn afspraak is dinsdag om 14:00. Kan het donderdag?'],['ai','Bedankt! Ik geef je verzoek door aan mijn collega. Je ontvangt een bevestiging zodra de wijziging is gecontroleerd.']"
+    "['customer','Kan ik mijn afspraak naar donderdag verplaatsen?'],['ai','Ik zie je afspraak van dinsdag om 14.00 uur. Donderdag om 15.30 uur is er plek. Zal ik je afspraak verplaatsen?'],['customer','Ja, graag!'],['ai','Gelukt! Je afspraak staat nu op donderdag om 15.30 uur. Tot dan!']"
   ],
   [
     "Een nieuwe aanvraag krijgt vorm.",
-    "Verzoek om afspraak te verplaatsen."
+    "Afspraak verplaatsen"
   ],
   [
     "De klant zoekt een airco in Arnhem. De assistent vraagt door om de aanvraag voor te bereiden.",
-    "De klant wil de afspraak van dinsdag 14:00 naar donderdag verplaatsen. De wijziging is nog niet bevestigd."
+    "De klant wil de afspraak naar donderdag verplaatsen."
   ],
   [
     "owner:'AI-assistent',next:'De assistent verzamelt de benodigde informatie. Jij hoeft deze eerste vragen niet zelf te stellen.'",
-    "owner:'Jij of je medewerker',next:'Reactie nodig: controleer de beschikbaarheid en bevestig de wijziging aan de klant.'"
+    "owner:'AI-assistent',next:'De AI controleert de gekoppelde agenda.'"
   ],
   [
     "Ik wil meer weten over airco-onderhoud.",
@@ -192,10 +192,6 @@ for (const page of ["index.html", "privacy.html"]) {
   [
     "Reactie nodig: beoordeel de gewenste dag en geef zelf antwoord.",
     "Reactie nodig: beoordeel het verzoek en geef zelf antwoord."
-  ],
-  [
-    "key==='hulp'",
-    "(key==='hulp'||key==='vraag')"
   ],
   [
     "Voor de start bespreken we wat jouw bedrijf nodig heeft en welke voorwaarden na de proefperiode gelden.",
@@ -296,6 +292,21 @@ function runCall(lines){
 `;
 
 const demo = page
+.replace('box.append(e)', `box.append(e);
+if(key==='vraag'){
+ if(i===1){
+  el('summary-text').textContent='Donderdag om 15.30 uur is beschikbaar.';
+  el('next').textContent='De AI wacht op akkoord van de klant.';
+ }else if(i===2){
+  el('next').textContent='De klant heeft bevestigd. De AI werkt de agenda bij.';
+ }else if(i===3){
+  status.textContent='Afgehandeld door AI';
+  el('summary-title').textContent='Afspraak verplaatst';
+  el('summary-text').textContent='Van dinsdag om 14.00 uur naar donderdag om 15.30 uur.';
+  el('next').textContent='Agenda bijgewerkt en klant geïnformeerd. Je hoeft niets te doen.';
+ }
+}`)
+.replace('setTimeout(append,i*1000)',"setTimeout(append,key==='vraag'?[0,1500,5000,6500][i]:i*1000)")
 .replace('</head>',callStyles+'</head>')
 .replace('<div class="conversation">',callMarkup+'<div class="conversation">')
 .replace('const scenarios=',callJS+'const scenarios=')
